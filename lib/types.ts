@@ -1,5 +1,5 @@
 import { OpenAPI } from 'openapi-types';
-import { Request as ExpressRequest, Response as ExpressResponse } from 'express';
+import { Request as ExpressRequest, Response as ExpressResponse, NextFunction } from 'express';
 
 export enum HTTPMethods {
   CONNECT = 'connect',
@@ -11,6 +11,15 @@ export enum HTTPMethods {
   POST = 'post',
   PUT = 'put',
   TRACE = 'trace'
+}
+
+export enum ErrorCodes {
+  BAD_REQUEST = 'BAD_REQUEST',
+  BAD_RESPONSE = 'BAD_RESPONSE',
+  ENDPOINT_NOT_DEFINED_IN_API_SPEC = 'ENDPOINT_NOT_DEFINED_IN_API_SPEC',
+  INTERNAL_SERVER_ERROR = 'INTERNAL_SERVER_ERROR',
+  INVALID_API_SPEC_FORMAT = 'INVALID_API_SPEC_FORMAT',
+  RESPONSE_NOT_DEFINED_IN_API_SPEC = 'RESPONSE_NOT_DEFINED_IN_API_SPEC',
 }
 
 export type Request = ExpressRequest & { method: HTTPMethods, originalBaseUrl: string };
@@ -35,7 +44,7 @@ export type Validator = {
     validate: (params: Json) => void
   },
   parameters?: {
-    errors: ErrorSchema,
+    errors: ErrorSchema[],
     validate: (params: Json) => void
   },
   errors?: ErrorSchema[],
@@ -64,7 +73,8 @@ export type AJVConfiguration = {
 export type InvalidRequestHandler = (
   error: ErrorSchema,
   req: Request,
-  res: Response
+  res: Response,
+  next: NextFunction
 ) => ErrorSchema;
 
 export type InvalidResponseHandler = (
